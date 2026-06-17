@@ -1,0 +1,9 @@
+metric,value
+target,curated_breakthrough_next_3y
+scored_years,62
+positive_scored_years,19
+feature_count,8
+null_average_precision,0.29630255180102943
+logit_average_precision,0.6010623170149492
+null_brier,0.22706552162253674
+logit_brier,0.2618456063147973

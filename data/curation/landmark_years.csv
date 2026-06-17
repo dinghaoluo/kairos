@@ -1,0 +1,11 @@
+year,key,openalex_id,title
+1943,mcculloch_pitts_1943,https://openalex.org/W1995341919,A logical calculus of the ideas immanent in nervous activity
+1958,rosenblatt_1958,https://openalex.org/W2040870580,The perceptron: a probabilistic model for information storage and organization in the brain
+1982,hopfield_1982,https://openalex.org/W2128084896,Neural networks and physical systems with emergent collective computational abilities
+1986,rumelhart_hinton_williams_1986,https://openalex.org/W1498436455,Learning representations by back-propagating errors
+1998,lecun_bottou_bengio_haffner_1998,https://openalex.org/W2112796928,Gradient-based learning applied to document recognition
+2006,hinton_osindero_teh_2006,https://openalex.org/W2136922672,A fast learning algorithm for deep belief nets
+2012,krizhevsky_sutskever_hinton_2012,https://openalex.org/W2163605009,ImageNet classification with deep convolutional neural networks
+2013,mikolov_chen_corrado_dean_2013,https://openalex.org/W1614298861,Efficient Estimation of Word Representations in Vector Space
+2014,goodfellow_2014,https://openalex.org/W4298289240,Generative Adversarial Networks
+2016,he_zhang_ren_sun_2016,https://openalex.org/W2194775991,Deep Residual Learning for Image Recognition

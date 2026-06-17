@@ -1,0 +1,8 @@
+signal,start_year,notes
+perceptrons_book_published,1969,Minsky and Papert's Perceptrons came out in 1969; context only and not a breakthrough label
+mnist_benchmark_available,1998,LeCun et al. 1998 is the citation point I am using for MNIST
+cuda_programming_available,2007,NVIDIA's CUDA Programming Guide 1.0 is dated 2007; for now this only says CUDA was available and not that compute was cheap
+imagenet_dataset_available,2009,Deng et al. 2009 is the dataset paper; let's not separately code the challenge
+cudnn_available,2014,cuDNN appears in 2014
+tensorflow_open_source_available,2015,TensorFlow is treated from the open-source release period rather than from Google's internal use
+pytorch_available,2017,PyTorch enters around 2017
