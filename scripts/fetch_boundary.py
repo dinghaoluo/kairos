@@ -1,5 +1,6 @@
 '''
 Created on Tue Jun  9 2026
+Updated on Tue Jun 16 2026
 
 pull boundary-layer records by year
 
@@ -28,7 +29,7 @@ from kairos.data.topics import boundary_filter
 from kairos.data.work import WORK_SELECT_FIELDS
 
 
-#%% settings
+#%% parameters
 DEFAULT_LAYER = 'core_nn'
 DEFAULT_MAX_PAGES = 1  # so that we don't accidentally burn through usage
 DEFAULT_MIN_REMAINING = 20
@@ -90,6 +91,16 @@ def existing_page_state(directory: Path) -> tuple[int, str | None]:
     if not page_files:
         return 0, '*'  # * is the OA cursor starting point
 
+    expected_page = 1
+    for page_file in page_files:
+        page_number = int(page_file.stem.rsplit('_', 1)[-1])
+        if page_number != expected_page:
+            # this happened once after an interrupted write left a zero-byte middle page
+            previous_page = directory / f'page_{expected_page - 1:03}.json'
+            previous_payload = json.loads(previous_page.read_text(encoding='utf-8'))
+            return expected_page - 1, previous_payload.get('metadata', {}).get('next_cursor')
+        expected_page += 1
+
     last_payload = json.loads(page_files[-1].read_text(encoding='utf-8'))
     next_cursor = last_payload.get('metadata', {}).get('next_cursor')
     return len(page_files), next_cursor
@@ -104,7 +115,6 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def mark_page_exhausted(path: Path) -> None:
-    '''mark prev page as exhausted if a next-page fetch returns nichts'''
     payload = json.loads(path.read_text(encoding='utf-8'))
     payload['metadata']['next_cursor'] = None
     write_json(path, payload)
@@ -125,7 +135,7 @@ def remaining_request_count(headers: dict[str, str]) -> int | None:
         if normalised_key.endswith('ratelimit_remaining'):
             try:
                 return int(value)
-            except ValueError:
+            except:
                 return None
     return None
 
@@ -136,7 +146,6 @@ def page_payload(
         year: int,
         page_number: int,
         ) -> dict[str, Any]:
-    '''store one work page with the fetch context needed for later checks'''
     return {
         'metadata': {
             'fetched_at_utc': datetime.now(timezone.utc).isoformat(),
@@ -159,7 +168,6 @@ def count_payload(
         layer: BoundaryLayer,
         year: int,
         ) -> dict[str, Any]:
-    '''store the yearly denominator for a broad background layer'''
     return {
         'metadata': {
             'fetched_at_utc': datetime.now(timezone.utc).isoformat(),
@@ -195,7 +203,7 @@ def fetch_work_pages(
         min_remaining: stop when OA says this many requests remain
         verbose: print every written page instead of just showing tqdm
 
-    directly writes page_XXX.json files under data/raw/works/<layer>/<year>
+    writes page_XXX.json files under data/raw/works/<layer>/<year>
     '''
     output_dir = works_dir(layer, year)
     pages_already_fetched, start_cursor = existing_page_state(output_dir)
@@ -221,7 +229,7 @@ def fetch_work_pages(
         per_page=per_page,
         max_pages=page_limit,
         start_cursor=start_cursor,
-        include_empty=True,  # ask for empty page too so prev page can be marked as done
+        include_empty=True,  # ask for the empty tail too, otherwise the last real page is ambiguous
     )
     if not verbose:
         pages = tqdm(
@@ -262,7 +270,6 @@ def fetch_count(
         year: int,
         verbose: bool,
         ) -> None:
-    '''fetch only the work count for one broad layer-year'''
     output_path = count_dir(layer) / f'{year}.json'
     if output_path.exists():
         if verbose:

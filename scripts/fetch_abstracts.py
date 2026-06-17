@@ -1,13 +1,13 @@
 '''
 Created on Tue Jun  9 2026
+Updated on Tue Jun 16 2026
 
 fetch abstract indexes for already-pulled work pages
 
 some notes on the OA abstract data structure...
-OA stores abstracts as `abstract_inverted_index`, not as plain text, so 
-here we only fetch those abstract indexes, and writes matching pages under 
-`data/raw/abstracts`; the abstract can be reconstructed from the inverted 
-indices
+OA stores abstracts as `abstract_inverted_index`, not as plain text. I am 
+keeping those inverted indices for now, because the plain abstract can be 
+rebuilt later without deciding the NLP representation today
 
 examples:
 python scripts/fetch_abstracts.py --layer core_nn --year 2012 --max-pages 5
@@ -33,7 +33,7 @@ from kairos.data.config import BOUNDARY_LAYERS, BoundaryLayer, END_YEAR, MODEL_S
 from kairos.data.work import short_work_id
 
 
-#%% settings
+#%% parameters
 DEFAULT_LAYER = 'core_nn'
 DEFAULT_MAX_PAGES = 1  # so that we don't accidentally burn through usage
 DEFAULT_MIN_REMAINING = 20
@@ -133,7 +133,7 @@ def remaining_request_count(headers: dict[str, str]) -> int | None:
         if normalised_key.endswith('ratelimit_remaining'):
             try:
                 return int(value)
-            except ValueError:
+            except:
                 return None
     return None
 
@@ -145,7 +145,6 @@ def abstract_payload(
         source_page: Path,
         work_ids: list[str],
         ) -> dict[str, Any]:
-    '''store one abstract page with its source-page metadata'''
     results = [
         work
         for page in pages
@@ -182,9 +181,6 @@ def fetch_abstract_pages(
         client: OpenAlexClient,
         work_ids: list[str],
         ) -> list[OpenAlexPage]:
-    '''
-    fetch abstract indexes for one saved work-page ID list
-    '''
     pages = []
     for start in range(0, len(work_ids), ID_CHUNK_SIZE):
         work_id_chunk = work_ids[start:start + ID_CHUNK_SIZE]
@@ -222,7 +218,7 @@ def fetch_year_abstracts(
         min_remaining: stop when OA says this many requests remain
         verbose: print every written page instead of just showing tqdm
 
-    directly writes page_XXX.json files under data/raw/abstracts/<layer>/<year>
+    writes page_XXX.json files under data/raw/abstracts/<layer>/<year>
     '''
     # abstracts are a second pass over work pages we already decided to keep
     work_pages = json_files(works_dir(layer, year))
@@ -244,7 +240,7 @@ def fetch_year_abstracts(
     for source_page in source_pages:
         page_number = int(source_page.stem.rsplit('_', 1)[-1])
         output_path = abstract_page_path(layer, year, page_number)
-        # if this abstract page already exists, treat it as done
+        # this is the whole point of making the abstract pull a backfill
         if output_path.exists():
             continue
 

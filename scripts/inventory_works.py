@@ -1,5 +1,6 @@
 '''
 Created on Tue Jun  9 2026
+Updated on Tue Jun 16 2026
 
 inventory raw boundary pages before feature engineering
 
@@ -32,7 +33,7 @@ from kairos.data.config import (
 )
 
 
-#%% settings
+#%% parameters
 DEFAULT_OUTPUT = PROCESSED_DATA_DIR / 'inventory_works.csv'
 PAGE_SIZE = 100  # same page size used by fetch_boundary.py
 
@@ -98,11 +99,11 @@ def json_files(directory: Path) -> list[Path]:
 
 
 #%% JSON summaries
-def read_json(path: Path) -> dict[str, Any] | None:
-    try:
-        return json.loads(path.read_text(encoding='utf-8'))
-    except:
-        return None
+def read_json(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding='utf-8')
+    if not text.strip():
+        raise ValueError(f'empty JSON page: {path}')
+    return json.loads(text)
 
 
 def saved_record_count(page_count: int, last_page_count: int) -> int:
@@ -113,10 +114,7 @@ def saved_record_count(page_count: int, last_page_count: int) -> int:
     return ((page_count - 1) * PAGE_SIZE) + last_page_count
 
 
-def abstract_count(payload: dict[str, Any] | None) -> int:
-    if payload is None:
-        return 0
-
+def abstract_count(payload: dict[str, Any]) -> int:
     metadata_count = payload.get('metadata', {}).get('abstracts_seen')
     if isinstance(metadata_count, int):
         return metadata_count
@@ -135,11 +133,11 @@ def work_page_summary(layer: BoundaryLayer, year: int) -> dict[str, Any]:
     last_page_count = 0
     if last_page is not None:
         last_payload = read_json(last_page)
-        last_page_count = len((last_payload or {}).get('results') or [])
+        last_page_count = len(last_payload.get('results') or [])
 
     exhausted = ''
     if pages and last_payload is not None:
-        # when there is no next page OA would return None
+        # OA uses None when the cursor is really exhausted
         exhausted = last_payload.get('metadata', {}).get('next_cursor') is None
 
     return {
@@ -156,7 +154,7 @@ def abstract_page_summary(layer: BoundaryLayer, year: int) -> dict[str, Any]:
 
     for page in pages:
         payload = read_json(page)
-        abstract_records += len((payload or {}).get('results') or [])
+        abstract_records += len(payload.get('results') or [])
         abstracts_seen += abstract_count(payload)
 
     return {
@@ -175,12 +173,6 @@ def count_summary(layer: BoundaryLayer, year: int) -> dict[str, Any]:
         }
 
     payload = read_json(path)
-    if payload is None:
-        return {
-            'count_saved': True,
-            'count_works': '',
-        }
-
     return {
         'count_saved': True,
         'count_works': payload.get('works_count', ''),
@@ -193,7 +185,7 @@ def inventory_row(layer: BoundaryLayer, year: int) -> dict[str, Any]:
     count = count_summary(layer, year)
     fetch_mode = 'works' if layer.fetch_works else 'counts'
 
-    # the counts should line up with the boundary fetch
+    # abstracts should line up page-for-page with the boundary pull
     if layer.fetch_works and work['work_pages']:
         abstract_pull_complete = abstract['abstract_pages'] == work['work_pages']
     else:
@@ -226,7 +218,6 @@ def inventory_rows(
 
 
 def write_inventory(rows: list[dict[str, Any]], output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open('w', newline='', encoding='utf-8') as file:
         writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
         writer.writeheader()

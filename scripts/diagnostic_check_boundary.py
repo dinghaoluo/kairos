@@ -1,5 +1,6 @@
 '''
 Created on Mon Jun  8 2026
+Updated on Tue Jun 16 2026
 
 diagnose candidate OpenAlex boundaries
 
@@ -30,7 +31,7 @@ from kairos.data.topics import (
 from kairos.data.work import WORK_SELECT_FIELDS, normalise_work, search_work, search_works
 
 
-#%% settings
+#%% parameters
 SAMPLE_SIZE = 20
 
 BOUNDARY_EXCLUSION_QUERIES = (
