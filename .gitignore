@@ -5,9 +5,17 @@
 .venv/
 .pytest_cache/
 __pycache__/
+Thumbs.db
+.DS_Store
+build/
 
 # ignore kairos metadata files
 src/kairos.egg-info
 
 # ignore fetched OpenAlex data
 data/raw/
+
+# ignore reproducible review scratch files
+data/processed/prelim_model/metric_label_candidates.csv
+data/processed/prelim_model/field_year_metric_labels*.csv
+data/processed/prelim_model/reviewed_model_audit_predictions.csv

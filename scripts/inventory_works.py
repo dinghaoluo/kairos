@@ -219,7 +219,7 @@ def inventory_rows(
 
 def write_inventory(rows: list[dict[str, Any]], output_path: Path) -> None:
     with output_path.open('w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES, lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 

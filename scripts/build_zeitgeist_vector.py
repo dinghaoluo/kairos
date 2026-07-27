@@ -508,7 +508,12 @@ def write_csv(rows: list[dict[str, Any]], output_path: Path) -> None:
                 fieldnames.append(field)
 
     with output_path.open('w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=fieldnames, extrasaction='ignore')
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames,
+            extrasaction='ignore',
+            lineterminator='\n',
+        )
         writer.writeheader()
         writer.writerows(rows)
 
