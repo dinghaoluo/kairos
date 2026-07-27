@@ -1,8 +1,12 @@
 '''
 Created on Thu Jun 11 2026
 Updated on Tue Jun 16 2026
+Updated on Wed Jun 17 2026
+Updated on Mon Jul 27 2026
 
-build the first field-year labels
+build the curated field-year labels
+
+this is the hand-curated landmark version, not the full label definition
 
 inputs:
 data/processed/prelim_model/zeitgeist_vector.csv defines the years that can be modelled
@@ -12,7 +16,7 @@ output:
 data/processed/prelim_model/field_year_labels.csv
 
 example:
-python scripts/build_labels.py
+python scripts/build_curated_labels.py
 
 @author: Dinghao Luo
 '''
@@ -57,7 +61,7 @@ def vector_years(path: Path, start_year: int, end_year: int) -> list[int]:
     years = []
     with path.open(newline='', encoding='utf-8') as file:
         for row in csv.DictReader(file):
-            year = int(row.get('year') or 0)
+            year = int(row['year'])
             if start_year <= year <= end_year:
                 years.append(year)
 
@@ -68,7 +72,7 @@ def read_landmarks(path: Path) -> dict[int, list[dict[str, str]]]:
     landmarks = defaultdict(list)
     with path.open(newline='', encoding='utf-8') as file:
         for row in csv.DictReader(file):
-            year = int(row.get('year') or 0)
+            year = int(row['year'])
             landmarks[year].append(row)
 
     return landmarks
@@ -98,19 +102,19 @@ def build_label_rows(
             'years_to_next_curated_breakthrough': years_to_next,
             'curated_landmark_count': len(year_landmarks),
             'curated_landmark_keys': '; '.join(
-                row.get('key') or ''
+                row['key']
                 for row in year_landmarks
             ),
             'curated_landmark_titles': '; '.join(
-                row.get('title') or ''
+                row['title']
                 for row in year_landmarks
             ),
             'next_curated_landmark_keys': '; '.join(
-                row.get('key') or ''
+                row['key']
                 for row in future_landmarks
             ),
             'next_curated_landmark_titles': '; '.join(
-                row.get('title') or ''
+                row['title']
                 for row in future_landmarks
             ),
         })
@@ -120,7 +124,7 @@ def build_label_rows(
 
 def write_csv(rows: list[dict[str, str | int]], path: Path) -> None:
     with path.open('w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
