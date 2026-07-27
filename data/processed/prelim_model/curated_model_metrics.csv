@@ -3,7 +3,10 @@ target,curated_breakthrough_next_3y
 scored_years,62
 positive_scored_years,19
 feature_count,8
-null_average_precision,0.29630255180102943
-logit_average_precision,0.6010623170149492
-null_brier,0.22706552162253674
-logit_brier,0.2618456063147973
+outcome_prevalence,0.3064516129032258
+constant_outcome_prevalence_average_precision,0.3064516129032258
+expanding_historical_prevalence_average_precision,0.29630255180102943
+full_vector_average_precision,0.6023636988116872
+constant_outcome_prevalence_brier,0.21253902185223733
+expanding_historical_prevalence_brier,0.22706552162253674
+full_vector_brier,0.26184877604012907

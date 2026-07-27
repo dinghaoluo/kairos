@@ -1,6 +1,7 @@
 '''
 Created on Thu Jun 11 2026
 Updated on Tue Jun 16 2026
+Updated on Mon Jul 27 2026
 
 train the first curated-label model
 
@@ -26,7 +27,6 @@ import csv
 from pathlib import Path
 
 import pandas as pd
-from sklearn.dummy import DummyClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss
@@ -105,8 +105,6 @@ def temporal_predictions(
         if train[TARGET_COLUMN].nunique() < 2:
             continue
 
-        null_model = DummyClassifier(strategy='prior')
-
         # otherwise the count columns swamp the 0/1 flags in the logit
         logit = make_pipeline(
             SimpleImputer(strategy='median'),
@@ -121,13 +119,12 @@ def temporal_predictions(
         y_train = train[TARGET_COLUMN]
         x_test = test[features]
 
-        null_model.fit(x_train, y_train)
         logit.fit(x_train, y_train)
 
         rows.append({
             'year': int(test_year),
             'target': int(test[TARGET_COLUMN].iloc[0]),
-            'null_score': float(null_model.predict_proba(x_test)[0, 1]),
+            'historical_prevalence_score': float(y_train.mean()),
             'logit_score': float(logit.predict_proba(x_test)[0, 1]),
             'train_years': len(train),
             'train_positive_years': int(y_train.sum()),
@@ -140,7 +137,9 @@ def temporal_predictions(
 
 def score_predictions(rows: list[dict[str, object]], features: list[str]) -> list[dict[str, object]]:
     y_true = [int(row['target']) for row in rows]
-    null_scores = [float(row['null_score']) for row in rows]
+    outcome_prevalence = sum(y_true) / len(y_true)
+    constant_scores = [outcome_prevalence] * len(rows)
+    historical_scores = [float(row['historical_prevalence_score']) for row in rows]
     logit_scores = [float(row['logit_score']) for row in rows]
 
     return [
@@ -148,17 +147,32 @@ def score_predictions(rows: list[dict[str, object]], features: list[str]) -> lis
         {'metric': 'scored_years', 'value': len(rows)},
         {'metric': 'positive_scored_years', 'value': sum(y_true)},
         {'metric': 'feature_count', 'value': len(features)},
-        {'metric': 'null_average_precision', 'value': average_precision_score(y_true, null_scores)},
-        {'metric': 'logit_average_precision', 'value': average_precision_score(y_true, logit_scores)},
-        {'metric': 'null_brier', 'value': brier_score_loss(y_true, null_scores)},
-        {'metric': 'logit_brier', 'value': brier_score_loss(y_true, logit_scores)},
+        {'metric': 'outcome_prevalence', 'value': outcome_prevalence},
+        {
+            'metric': 'constant_outcome_prevalence_average_precision',
+            'value': average_precision_score(y_true, constant_scores),
+        },
+        {
+            'metric': 'expanding_historical_prevalence_average_precision',
+            'value': average_precision_score(y_true, historical_scores),
+        },
+        {'metric': 'full_vector_average_precision', 'value': average_precision_score(y_true, logit_scores)},
+        {
+            'metric': 'constant_outcome_prevalence_brier',
+            'value': brier_score_loss(y_true, constant_scores),
+        },
+        {
+            'metric': 'expanding_historical_prevalence_brier',
+            'value': brier_score_loss(y_true, historical_scores),
+        },
+        {'metric': 'full_vector_brier', 'value': brier_score_loss(y_true, logit_scores)},
     ]
 
 
 #%% files
 def write_csv(rows: list[dict[str, object]], path: Path) -> None:
     with path.open('w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(rows)
 
