@@ -1,0 +1,27 @@
+year,target,historical_prevalence_score,logit_score,train_years,train_positive_years,reviewed_work_count,reviewed_curated_count,reviewed_metric_count,reviewed_titles,next_reviewed_titles
+1955,1,0.3181818181818182,0.7851952873863572,22,7,0,0,0,,Probabilistic Logic and the Synthesis of Reliable Organisms from Unreliable Components; The perceptron: a probabilistic model for information storage and organization in the brain
+1957,1,0.375,0.9476814688103773,24,9,0,0,0,,The perceptron: a probabilistic model for information storage and organization in the brain
+1959,0,0.38461538461538464,0.8047242572315733,26,10,0,0,0,,
+1960,1,0.37037037037037035,0.6199220019383572,27,10,0,0,0,,Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms
+1961,1,0.39285714285714285,0.8240804057311875,28,11,0,0,0,,Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms
+1962,1,0.41379310344827586,0.9338028671665428,29,12,0,0,0,,Principles of Neurodynamics: Perceptrons and the Theory of Brain Mechanisms
+1964,0,0.41935483870967744,0.893483233076685,31,13,0,0,0,,
+1965,0,0.40625,0.7004081050841535,32,13,0,0,0,,
+1966,0,0.3939393939393939,0.5072386624839368,33,13,0,0,0,,
+1967,0,0.38235294117647056,0.36131596482058503,34,13,0,0,0,,
+1968,0,0.37142857142857144,0.22123475457255415,35,13,0,0,0,,
+1969,1,0.3611111111111111,0.16934629595546652,36,13,0,0,0,,Associatron-A Model of Associative Memory; Correlation Matrix Memories; Learning Patterns and Pattern Sequences by Self-Organizing Nets of Threshold Elements
+1970,1,0.3783783783783784,0.41418362145430554,37,14,0,0,0,,Associatron-A Model of Associative Memory; Correlation Matrix Memories; Learning Patterns and Pattern Sequences by Self-Organizing Nets of Threshold Elements
+1971,1,0.39473684210526316,0.6627478591330015,38,15,0,0,0,,Associatron-A Model of Associative Memory; Correlation Matrix Memories; Learning Patterns and Pattern Sequences by Self-Organizing Nets of Threshold Elements
+1973,0,0.4,0.6750527467112419,40,16,0,0,0,,
+1974,0,0.3902439024390244,0.6522522950453498,41,16,0,0,0,,
+1975,0,0.38095238095238093,0.5481298492759221,42,16,0,0,0,,
+1976,0,0.37209302325581395,0.39358424810643816,43,16,0,0,0,,
+1977,1,0.36363636363636365,0.30915431465169296,44,16,0,0,0,,On associative memory
+1978,1,0.37777777777777777,0.3973080617552195,45,17,0,0,0,,On associative memory; Parallel models of associative memory
+1979,1,0.391304347826087,0.5248465013155083,46,18,0,0,0,,On associative memory; Parallel models of associative memory; Neural networks and physical systems with emergent collective computational abilities; Connectionist Models and Their Properties; Self-organized formation of topologically correct feature maps; Simplified neuron model as a principal component analyzer
+1984,1,0.45098039215686275,0.845685635976665,51,23,0,0,0,,"Feature discovery by competitive learning; Learning Internal Representations by Error Propagation; Learning representations by back-propagating errors; Simple 'neural' optimization networks: An A/D converter, signal decision circuit, and a linear programming circuit; A massively parallel architecture for a self-organizing neural pattern recognition machine; Adaptive bidirectional associative memories; Competitive Learning: From Interactive Activation to Adaptive Resonance; Statistical mechanics of neural networks near saturation"
+2001,1,0.5882352941176471,0.9991079944402506,68,40,0,0,0,,Training Products of Experts by Minimizing Contrastive Divergence
+2003,1,0.5857142857142857,0.9680972539174871,70,41,0,0,0,,A fast learning algorithm for deep belief nets; A new model for learning in graph domains; High Performance Convolutional Neural Networks for Document Processing; Reducing the Dimensionality of Data with Neural Networks
+2004,1,0.5915492957746479,0.9794498047438619,71,42,0,0,0,,"A fast learning algorithm for deep belief nets; A new model for learning in graph domains; High Performance Convolutional Neural Networks for Document Processing; Reducing the Dimensionality of Data with Neural Networks; An empirical evaluation of deep architectures on problems with many factors of variation; Greedy Layer-Wise Training of Deep Networks; Learning multiple layers of representation; Multi-dimensional Recurrent Neural Networks; Sparse Feature Learning for Deep Belief Networks; To recognize shapes, first learn to generate images"
+2005,1,0.5972222222222222,0.982530700468597,72,43,0,0,0,,"A fast learning algorithm for deep belief nets; A new model for learning in graph domains; High Performance Convolutional Neural Networks for Document Processing; Reducing the Dimensionality of Data with Neural Networks; An empirical evaluation of deep architectures on problems with many factors of variation; Greedy Layer-Wise Training of Deep Networks; Learning multiple layers of representation; Multi-dimensional Recurrent Neural Networks; Sparse Feature Learning for Deep Belief Networks; To recognize shapes, first learn to generate images; Classification using discriminative restricted Boltzmann machines; Computational Capabilities of Graph Neural Networks; Extracting and composing robust features with denoising autoencoders; Justifying and Generalizing Contrastive Divergence; On the quantitative analysis of deep belief networks; Representational Power of Restricted Boltzmann Machines and Deep Belief Networks; The Graph Neural Network Model; The Recurrent Temporal Restricted Boltzmann Machine; Training restricted Boltzmann machines using approximations to the likelihood gradient"
