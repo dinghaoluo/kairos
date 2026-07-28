@@ -24,6 +24,30 @@ This question is all the more relevant now: many are asking whether breakthrough
 
 ---
 
+## Current results
+
+As planned, I started with the neural network field. Ten pinned anchor papers and 198 works that I selected by hand from the citation-ranked candidate table are included in the first reviewed-label model. Removing five overlaps leaves 203 unique works across 42 event years. The citation review is mature through 2020, which leaves the three-year-ahead target observable through 2017.
+
+In terms of validation, average precision (AP) measures the ranking, whereas the Brier score records the mean squared difference between the uncalibrated scores and the binary outcomes (lower is better):
+
+| model or reference | AP | Brier |
+| --- | ---: | ---: |
+| constant outcome prevalence (reference) | 0.615 | 0.237 |
+| expanding historical prevalence | 0.751 | 0.261 |
+| linear year | 0.807 | 0.222 |
+| spline year | 0.866 | 0.198 |
+| full field-state vector | 0.825 | 0.238 |
+| spline year + full vector | 0.869 | 0.205 |
+| publication volume + spline year | 0.871 | 0.195 |
+
+During preliminary testing I once termed the expanding historical prevalence score a 'null base rate', which I now realise is inaccurate: it is refitted before every test year, so the changing historical positive proportion itself encodes temporal information. The actual no-information reference is the constant outcome prevalence, `16 / 26 = 0.615`.
+
+Unfortunately, for the neural network field and the current logistic model, the flexible temporal comparison does not look too promising. Spline year alone reaches `0.866` AP; adding the full vector only raises this to `0.869`, and worsens the Brier score from `0.198` to `0.205`. Publication volume plus spline year is marginally higher at `0.871`. CUDA and ImageNet are zero in all 26 primary rows, so the nominal eight-feature vector has only six varying columns there. A second run which removes exact event years from training as well as testing lowers the full vector to `0.646` AP, while spline year remains at `0.803`, and the spline-plus-vector model reaches `0.772`. The present neural-network case does not establish predictive field-state information beyond flexible historical time and publication volume.
+
+The target also carries less information than 26 independent rows would imply, since the three-year windows overlap, adjacent years share two of their future years, and the effective sample size is therefore smaller than the row count; with 16 positives out of 26 rows, the positive class is the majority here, so this preliminary field-year problem sits far away from the rare-event regime that the paper-level design will have to deal with. Balanced logistic regression makes the outputs useful ranking scores, but they are not calibrated event probabilities. A paired stationary-block bootstrap with 2,000 replicates and an expected block length of three years puts the AP increment for spline year plus the full vector at `0.004`, with a 95% interval from `-0.044` to `0.064`; the blocks break at omitted calendar years and use the same resampled rows for both models. This interval is conditional on the existing out-of-sample scores, so a circular temporal shift or another constrained permutation test which refits the models is still needed.
+
+---
+
 ## Method summary
 
 The core project:
