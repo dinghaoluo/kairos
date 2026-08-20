@@ -1,18 +1,10 @@
-# Kairos: *Sternstunden der Menschheit*
+# Kairos
 
 *Can the structural state of a scientific field predict whether a breakthrough is coming?*
 
 *Work started on 3 June 2026.*
 
-**Working title:** Kairos (καιρός), 3 June 2026
-
-**Author:** Dinghao Luo
-
-**Repo:** `kairos`
-
 ---
-
-## The big questions
 
 Revolutionary ideas do not succeed solely because of individual genius. They rely on the right intellectual, societal, and methodological conditions. Many significant findings were first met with inopportune conditions and only later became rediscovered and recognised. For example, Mendel published in 1866 and was ignored for 34 years; when de Vries, Correns, and Tschermak independently 'renaissanced' his laws in 1900, the field had caught up. Similarly, Wegener proposed continental drift in 1912 and was ridiculed; plate tectonics was accepted in the 1960s when new evidence from ocean-floor spreading made the field receptive.
 
@@ -30,15 +22,15 @@ As planned, I started with the neural network field. Ten pinned anchor papers an
 
 In terms of validation, average precision (AP) measures the ranking, whereas the Brier score records the mean squared difference between the uncalibrated scores and the binary outcomes (lower is better):
 
-| model or reference | AP | Brier |
-| --- | ---: | ---: |
+| model or reference                      | AP    | Brier |
+| --------------------------------------- | -----:| -----:|
 | constant outcome prevalence (reference) | 0.615 | 0.237 |
-| expanding historical prevalence | 0.751 | 0.261 |
-| linear year | 0.807 | 0.222 |
-| spline year | 0.866 | 0.198 |
-| full field-state vector | 0.825 | 0.238 |
-| spline year + full vector | 0.869 | 0.205 |
-| publication volume + spline year | 0.871 | 0.195 |
+| expanding historical prevalence         | 0.751 | 0.261 |
+| linear year                             | 0.807 | 0.222 |
+| spline year                             | 0.866 | 0.198 |
+| full field-state vector                 | 0.825 | 0.238 |
+| spline year + full vector               | 0.869 | 0.205 |
+| publication volume + spline year        | 0.871 | 0.195 |
 
 During preliminary testing I once termed the expanding historical prevalence score a 'null base rate', which I now realise is inaccurate: it is refitted before every test year, so the changing historical positive proportion itself encodes temporal information. The actual no-information reference is the constant outcome prevalence, `16 / 26 = 0.615`.
 
