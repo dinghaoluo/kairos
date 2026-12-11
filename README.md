@@ -205,6 +205,43 @@ Third, the pre-1950 cases (Mendel, Wegener) have thin citation data. I can tell 
 
 ---
 
+## Reproducing the raw data
+
+`data/raw/` (about 8.4 GB of OpenAlex pages) is not tracked by git and is not kept on disk after the preliminary model was built. Everything under `data/processed/` and `data/curation/` is tracked, so the model scripts below can be re-run from those alone; the steps here are only needed to rebuild the raw pages.
+
+1. Environment: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"` (Python 3.11 or later).
+2. API key: put `OPENALEX_API_KEY=...` in `.env` (read by `kairos.data.api`; `.env` is git-ignored).
+3. Pull the boundary layers. The layers and topic IDs are defined in `src/kairos/data/config.py`; the window is 1800 to 2025 by default. Layers with `fetch_works=False` (`broad_cs`, `ai_cv_background`, `logic_math_background`) are saved as per-year counts under `data/raw/counts/`, the others as work pages under `data/raw/works/`. The scripts default to one page per call so that a mistyped command does not use up the daily quota; raise `--max-pages` to pull a full year.
+
+   ```
+   python scripts/fetch_boundary.py --layer core_nn --all-years --max-pages 1000
+   python scripts/fetch_boundary.py --layer adjacent_ml --all-years --max-pages 1000
+   python scripts/fetch_boundary.py --layer broad_cs --all-years
+   python scripts/fetch_boundary.py --layer ai_cv_background --all-years
+   python scripts/fetch_boundary.py --layer logic_math_background --all-years
+   ```
+
+4. Pull abstract indexes (stored as OpenAlex inverted indices, for the two work layers):
+
+   ```
+   python scripts/fetch_abstracts.py --layer core_nn --all-years --max-pages 1000
+   python scripts/fetch_abstracts.py --layer adjacent_ml --all-years --max-pages 1000
+   ```
+
+5. Rebuild the tables and the preliminary model:
+
+   ```
+   python scripts/inventory_works.py
+   python scripts/build_zeitgeist_vector.py
+   python scripts/build_metric_labels.py
+   python scripts/build_reviewed_labels.py
+   python scripts/train_reviewed_model.py
+   ```
+
+   `build_curated_labels.py` and `train_curated_model.py` do the same for the hand-curated landmark labels, and `audit_reviewed_model.py` writes the audit figures.
+
+OpenAlex results drift as the index is updated, so a rebuilt `data/raw/` will not match the saved pages exactly; the tracked tables in `data/processed/` are the record of the results reported here.
+
 ## Case studies
 
 ### Primary cases
